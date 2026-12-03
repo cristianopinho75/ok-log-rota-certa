@@ -15,12 +15,12 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur-md">
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-2.5 sm:gap-8 sm:px-6 sm:py-3 lg:flex lg:justify-between lg:gap-16 lg:px-8">
+      <div className="mx-auto grid min-h-[96px] max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:min-h-[104px] sm:gap-8 sm:px-6 sm:py-4 lg:flex lg:min-h-[88px] lg:justify-between lg:gap-16 lg:px-8 lg:py-3">
         <a href="#inicio" className="flex min-w-0 items-center gap-3">
           <img
             src={LOGO_URL}
             alt="Ok Log Transporte"
-            className="h-auto w-[clamp(160px,45vw,220px)] shrink-0 object-contain"
+            className="h-auto max-h-[72px] w-[clamp(160px,45vw,220px)] shrink-0 object-contain"
           />
         </a>
 
@@ -46,11 +46,11 @@ export function Header() {
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-secondary lg:hidden"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-secondary lg:hidden"
           aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
           aria-expanded={menuOpen}
         >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
