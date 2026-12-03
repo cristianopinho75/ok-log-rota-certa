@@ -15,12 +15,12 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur-md">
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-6 px-4 py-3 sm:gap-10 sm:px-6 lg:flex lg:justify-between lg:gap-16 lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-2.5 sm:gap-8 sm:px-6 sm:py-3 lg:flex lg:justify-between lg:gap-16 lg:px-8">
         <a href="#inicio" className="flex min-w-0 items-center gap-3">
           <img
             src={LOGO_URL}
             alt="Ok Log Transporte"
-            className="h-auto max-h-10 w-[clamp(8rem,24vw,13rem)] origin-left shrink-0 scale-[1.65] object-contain sm:max-h-11 sm:scale-[1.45] lg:max-h-12 lg:scale-125"
+            className="h-auto max-h-12 w-[clamp(9rem,38vw,14rem)] shrink-0 object-contain"
           />
         </a>
 
