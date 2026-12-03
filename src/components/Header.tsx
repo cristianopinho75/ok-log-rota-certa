@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Menu, X, ArrowRight } from "lucide-react";
-import logoAsset from "@/assets/oklog-logo.png.asset.json";
+
+const LOGO_URL = "https://storage.googleapis.com/hostinger-agents-public-assets-prod/assets/36a1b340-6be8-4f18-b7c6-390b0adfb017.png";
 
 const NAV_LINKS = [
   { label: "Serviços", href: "#servicos" },
@@ -17,7 +18,7 @@ export function Header() {
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6 lg:flex lg:justify-between lg:px-8">
         <a href="#inicio" className="flex min-w-0 items-center gap-3">
           <img
-            src={logoAsset.url}
+            src={LOGO_URL}
             alt="Ok Log Transporte"
             className="h-10 w-auto shrink-0 object-contain sm:h-11"
           />
