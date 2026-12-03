@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Menu, X, ArrowRight } from "lucide-react";
 
-const LOGO_URL = "https://storage.googleapis.com/hostinger-agents-public-assets-prod/assets/acdc7823-0c8c-4c6c-baf7-92d4a39a5be0.png";
+const LOGO_URL = "https://storage.googleapis.com/hostinger-agents-public-assets-prod/assets/acdc7823-0c8c-4c87-92c4-fe9d21596332.png";
 
 const NAV_LINKS = [
   { label: "Serviços", href: "#servicos" },
