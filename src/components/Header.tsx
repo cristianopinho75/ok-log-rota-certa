@@ -20,7 +20,7 @@ export function Header() {
           <img
             src={LOGO_URL}
             alt="Ok Log Transporte"
-            className="h-auto max-h-[72px] w-[clamp(160px,45vw,220px)] shrink-0 object-contain"
+            className="h-[72px] w-auto max-w-[220px] shrink-0 object-contain"
           />
         </a>
 
