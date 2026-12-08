@@ -22,8 +22,8 @@ export const submitForm = createServerFn({ method: "POST" })
     entry.count += 1;
     attempts.set(key, entry);
     try {
-      const { sendFormEmail } = await import("./hostinger-mail.server");
-      await sendFormEmail(data);
+      const { deliverAndArchiveForm } = await import("./form-delivery.server");
+      await deliverAndArchiveForm(data);
       return { sent: true, error: "" };
     } catch {
       // Provider errors can contain credentials or message content; do not log them.

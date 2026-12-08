@@ -32,7 +32,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Form emails use a server-only Hostinger SMTP transport with a fixed corporate recipient and visitor reply-to; the separate managed email registry remains available but is not used by these forms.
-- Email-only form submissions are validated on both sides and never stored; report success only after SMTP acceptance and preserve inputs after failures.
+- Form submissions are validated on both sides and archived privately before SMTP delivery; report success only after SMTP acceptance and preserve inputs after failures.
+- Archive access is service-only through a server helper called after origin, validation, and abuse checks; never expose submission reads to visitors or ordinary signed-in accounts, because copies contain personal contact data.
+- Archive delivery status updates are best-effort after SMTP, so a saved copy remains pending if an update fails rather than prompting a duplicate email retry.
 - Public form actions retain CSRF/origin checks, a honeypot, and best-effort per-instance throttling; never log SMTP errors because they can contain credentials or submission content.
 - Keep `/lovable/*` email routes outside application redirects and CSRF checks because these routes authenticate their own callers.
 - Load unprefixed email environment settings into the server process only and keep exact entities aliases for React Email compatibility without exposing secrets to client code.
