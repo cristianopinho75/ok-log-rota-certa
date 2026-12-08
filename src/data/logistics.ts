@@ -96,24 +96,39 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     title: "Fiorino / Utilitário Leve",
     capacity: "Até 650 kg",
     volume: "3,3 m³",
-    idealFor: "Entregas expressas, documentos, peças técnicas e volumes compactos em centros urbanos.",
-    features: ["Livre circulação em zonas restritas", "Rastreamento GPS 24h", "Coleta expressa em até 2h"],
+    idealFor:
+      "Entregas expressas, documentos, peças técnicas e volumes compactos em centros urbanos.",
+    features: [
+      "Livre circulação em zonas restritas",
+      "Rastreamento GPS 24h",
+      "Coleta expressa em até 2h",
+    ],
   },
   {
     category: "Van",
     title: "Van Furgão Executiva",
     capacity: "Até 1.500 kg",
     volume: "11 m³",
-    idealFor: "Distribuição urbana, e-commerce B2B, abastecimento de redes varejistas e carga fracionada.",
-    features: ["Baú fechado com trava de segurança", "Sensores de porta e telemetria", "Rotas multi-paradas"],
+    idealFor:
+      "Distribuição urbana, e-commerce B2B, abastecimento de redes varejistas e carga fracionada.",
+    features: [
+      "Baú fechado com trava de segurança",
+      "Sensores de porta e telemetria",
+      "Rotas multi-paradas",
+    ],
   },
   {
     category: "VUC",
     title: "VUC — Veículo Urbano de Carga",
     capacity: "Até 3.500 kg",
     volume: "22 m³",
-    idealFor: "Cargas paletizadas, transferências intermunicipais e abastecimento pesado em áreas urbanas.",
-    features: ["Comporta até 6 paletes PBR", "Plataforma elevatória opcional", "Monitoramento dedicado"],
+    idealFor:
+      "Cargas paletizadas, transferências intermunicipais e abastecimento pesado em áreas urbanas.",
+    features: [
+      "Comporta até 6 paletes PBR",
+      "Plataforma elevatória opcional",
+      "Monitoramento dedicado",
+    ],
   },
 ];
 
@@ -177,45 +192,6 @@ export function lookupTrackingCode(rawCode: string): TrackingStatus {
       { label: "Em trânsito • Próxima parada: São Paulo, SP", done: true },
       { label: "Entrega ao destinatário", done: false },
     ],
-  };
-}
-
-export interface QuoteEstimate {
-  origin: string;
-  destination: string;
-  cargoType: CargoType;
-  weightKg: number;
-  estimatedPrice: string;
-  estimatedDays: string;
-  recommendedVehicle: FleetCategory;
-}
-
-export function calculateQuoteEstimate(
-  origin: string,
-  destination: string,
-  cargoType: CargoType,
-  weightKg: number,
-): QuoteEstimate {
-  const baseByType: Record<CargoType, number> = {
-    "Carga Geral": 180,
-    "Carga Fracionada": 145,
-    "Carga Dedicada": 420,
-    "E-commerce / Volumes": 130,
-    "Insumos Industriais": 260,
-  };
-  const estimated = Math.round(baseByType[cargoType] + weightKg * 0.85);
-  const recommendedVehicle: FleetCategory =
-    weightKg <= 650 ? "Utilitário" : weightKg <= 1500 ? "Van" : "VUC";
-  const estimatedDays = cargoType === "Carga Dedicada" ? "1 a 2 dias úteis" : "2 a 4 dias úteis";
-
-  return {
-    origin: origin.trim(),
-    destination: destination.trim(),
-    cargoType,
-    weightKg,
-    estimatedPrice: estimated.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
-    estimatedDays,
-    recommendedVehicle,
   };
 }
 

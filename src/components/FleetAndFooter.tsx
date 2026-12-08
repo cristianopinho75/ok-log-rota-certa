@@ -1,5 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Mail, Quote, Truck } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { submitForm } from "@/lib/form-email.functions";
+import { contactRequestSchema } from "@/lib/form-email";
 import logoAsset from "@/assets/oklog-logo.png.asset.json";
 import {
   CORPORATE_EMAIL,
@@ -18,39 +22,51 @@ export function FleetAndFooter() {
   const [contactMessage, setContactMessage] = useState("");
   const [contactError, setContactError] = useState<string | null>(null);
   const [contactSent, setContactSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [website, setWebsite] = useState("");
+  const send = useServerFn(submitForm);
 
   const visibleVehicles =
     activeCategory === "Todos"
       ? FLEET_VEHICLES
       : FLEET_VEHICLES.filter((v) => v.category === activeCategory);
 
-  function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = contactName.trim();
-    const email = contactEmail.trim();
-    const message = contactMessage.trim();
-
-    if (name.length < 2) {
-      setContactError("Informe seu nome ou empresa.");
-      setContactSent(false);
+    if (sending) return;
+    setContactSent(false);
+    const parsed = contactRequestSchema.safeParse({
+      kind: "contact",
+      name: contactName,
+      email: contactEmail,
+      message: contactMessage,
+      website,
+    });
+    if (!parsed.success) {
+      setContactError(
+        "Informe seu nome, um e-mail válido e uma mensagem de pelo menos cinco caracteres.",
+      );
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setContactError("Informe um e-mail corporativo válido.");
-      setContactSent(false);
-      return;
-    }
-    if (message.length < 5) {
-      setContactError("Escreva uma breve mensagem sobre sua necessidade.");
-      setContactSent(false);
-      return;
-    }
-
     setContactError(null);
-    setContactSent(true);
-    setContactName("");
-    setContactEmail("");
-    setContactMessage("");
+    setSending(true);
+    try {
+      const result = await send({ data: parsed.data });
+      if (!result.sent) {
+        setContactError(result.error);
+        return;
+      }
+      setContactSent(true);
+      setContactName("");
+      setContactEmail("");
+      setContactMessage("");
+    } catch {
+      setContactError(
+        "Não foi possível enviar. Seus dados foram mantidos; tente novamente mais tarde.",
+      );
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -59,7 +75,10 @@ export function FleetAndFooter() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 rounded-2xl bg-navy p-6 text-navy-foreground sm:grid-cols-3 sm:p-8">
             {FLEET_METRICS.map((metric) => (
-              <div key={metric.label} className="sm:border-r sm:border-navy-foreground/15 sm:pr-6 last:border-r-0">
+              <div
+                key={metric.label}
+                className="sm:border-r sm:border-navy-foreground/15 sm:pr-6 last:border-r-0"
+              >
                 <p className="font-display text-3xl font-extrabold text-cta sm:text-4xl">
                   {metric.value}
                 </p>
@@ -78,7 +97,11 @@ export function FleetAndFooter() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar frota por categoria">
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Filtrar frota por categoria"
+            >
               {FLEET_FILTERS.map((category) => {
                 const isActive = activeCategory === category;
                 return (
@@ -130,7 +153,10 @@ export function FleetAndFooter() {
 
                 <ul className="mt-5 space-y-2 border-t border-border pt-4">
                   {vehicle.features.map((feat) => (
-                    <li key={feat} className="flex items-center gap-2 text-xs font-medium text-foreground">
+                    <li
+                      key={feat}
+                      className="flex items-center gap-2 text-xs font-medium text-foreground"
+                    >
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-status-active" />
                       <span>{feat}</span>
                     </li>
@@ -193,7 +219,10 @@ export function FleetAndFooter() {
             <ul className="mt-5 space-y-2.5 text-sm text-navy-muted">
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-cta" />
-                <a href={`mailto:${CORPORATE_EMAIL}`} className="hover:text-navy-foreground hover:underline">
+                <a
+                  href={`mailto:${CORPORATE_EMAIL}`}
+                  className="hover:text-navy-foreground hover:underline"
+                >
                   {CORPORATE_EMAIL}
                 </a>
               </li>
@@ -240,8 +269,18 @@ export function FleetAndFooter() {
             </p>
 
             <form onSubmit={handleContactSubmit} className="mt-4 space-y-3" noValidate>
+              <div hidden aria-hidden="true">
+                <input
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <input
+                  maxLength={160}
                   type="text"
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
@@ -250,6 +289,7 @@ export function FleetAndFooter() {
                   className="w-full rounded-lg border border-navy-foreground/20 bg-navy px-3 py-2 text-sm text-navy-foreground placeholder:text-navy-muted focus:border-cta focus:outline-none"
                 />
                 <input
+                  maxLength={254}
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
@@ -259,6 +299,7 @@ export function FleetAndFooter() {
                 />
               </div>
               <textarea
+                maxLength={5000}
                 rows={3}
                 value={contactMessage}
                 onChange={(e) => setContactMessage(e.target.value)}
@@ -277,15 +318,16 @@ export function FleetAndFooter() {
                   className="flex items-center gap-2 rounded-lg bg-status-active/20 px-3 py-2 text-xs font-medium text-navy-foreground"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-status-active" />
-                  Mensagem simulada com sucesso. Canal direto: {CORPORATE_EMAIL}.
+                  Mensagem enviada para {CORPORATE_EMAIL}.
                 </p>
               )}
-              <button
+              <Button
+                disabled={sending}
                 type="submit"
                 className="w-full rounded-lg bg-cta px-4 py-2.5 text-sm font-bold text-cta-foreground transition-colors hover:bg-cta-hover"
               >
-                Enviar mensagem
-              </button>
+                {sending ? "Enviando…" : "Enviar mensagem"}
+              </Button>
             </form>
           </div>
         </div>

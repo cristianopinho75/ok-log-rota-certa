@@ -31,6 +31,8 @@ use the editor.
 
 <!-- LOVABLE:END -->
 
-- App emails use the server-only managed send helper and React Email registry; delivery and unsubscribe state remain managed by Lovable to avoid duplicate infrastructure.
+- Form emails use a server-only Hostinger SMTP transport with a fixed corporate recipient and visitor reply-to; the separate managed email registry remains available but is not used by these forms.
+- Email-only form submissions are validated on both sides and never stored; report success only after SMTP acceptance and preserve inputs after failures.
+- Public form actions retain CSRF/origin checks, a honeypot, and best-effort per-instance throttling; never log SMTP errors because they can contain credentials or submission content.
 - Keep `/lovable/*` email routes outside application redirects and CSRF checks because these routes authenticate their own callers.
 - Load unprefixed email environment settings into the server process only and keep exact entities aliases for React Email compatibility without exposing secrets to client code.

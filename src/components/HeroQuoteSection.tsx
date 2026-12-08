@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { submitForm } from "@/lib/form-email.functions";
+import { quoteRequestSchema } from "@/lib/form-email";
 import heroAsset from "@/assets/hero-logistics.jpg.asset.json";
-import {
-  CARGO_TYPES,
-  CORPORATE_EMAIL,
-  calculateQuoteEstimate,
-  type CargoType,
-  type QuoteEstimate,
-} from "@/data/logistics";
+import { CARGO_TYPES, CORPORATE_EMAIL, type CargoType } from "@/data/logistics";
 
 export function HeroQuoteSection() {
   const [origin, setOrigin] = useState("");
@@ -15,27 +13,40 @@ export function HeroQuoteSection() {
   const [cargoType, setCargoType] = useState<CargoType>("Carga Fracionada");
   const [weight, setWeight] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [estimate, setEstimate] = useState<QuoteEstimate | null>(null);
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const send = useServerFn(submitForm);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const cleanOrigin = origin.trim();
-    const cleanDestination = destination.trim();
-    const parsedWeight = Number(weight.replace(",", "."));
-
-    if (cleanOrigin.length < 2 || cleanDestination.length < 2) {
-      setError("Informe a cidade de origem e o destino para simular o frete.");
-      setEstimate(null);
+    if (sending) return;
+    setSent(false);
+    const parsed = quoteRequestSchema.safeParse({
+      kind: "quote",
+      origin,
+      destination,
+      cargoType,
+      weightKg: Number(weight.replace(",", ".")),
+      email,
+      website,
+    });
+    if (!parsed.success) {
+      setError("Informe origem, destino, tipo de carga, peso maior que zero e um e-mail válido.");
       return;
     }
-    if (!Number.isFinite(parsedWeight) || parsedWeight <= 0 || parsedWeight > 50000) {
-      setError("Informe um peso estimado válido entre 1 kg e 50.000 kg.");
-      setEstimate(null);
-      return;
-    }
-
     setError(null);
-    setEstimate(calculateQuoteEstimate(cleanOrigin, cleanDestination, cargoType, parsedWeight));
+    setSending(true);
+    try {
+      const result = await send({ data: parsed.data });
+      if (result.sent) setSent(true);
+      else setError(result.error);
+    } catch {
+      setError("Não foi possível enviar. Seus dados foram mantidos; tente novamente mais tarde.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -89,18 +100,22 @@ export function HeroQuoteSection() {
         >
           <h2 className="text-xl font-bold text-foreground">Cotação Rápida</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Simule o valor e o prazo estimado da sua operação em segundos.
+            Solicite uma proposta para sua operação.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="quote-origin" className="block text-xs font-semibold text-foreground">
+                <label
+                  htmlFor="quote-origin"
+                  className="block text-xs font-semibold text-foreground"
+                >
                   Origem (Cidade/UF)
                 </label>
                 <input
                   id="quote-origin"
                   type="text"
+                  maxLength={160}
                   value={origin}
                   onChange={(e) => setOrigin(e.target.value)}
                   placeholder="Ex.: São Paulo, SP"
@@ -114,6 +129,7 @@ export function HeroQuoteSection() {
                 <input
                   id="quote-dest"
                   type="text"
+                  maxLength={160}
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
                   placeholder="Ex.: Belo Horizonte, MG"
@@ -141,15 +157,17 @@ export function HeroQuoteSection() {
                 </select>
               </div>
               <div>
-                <label htmlFor="quote-weight" className="block text-xs font-semibold text-foreground">
+                <label
+                  htmlFor="quote-weight"
+                  className="block text-xs font-semibold text-foreground"
+                >
                   Peso estimado (kg)
                 </label>
                 <input
                   id="quote-weight"
                   type="number"
-                  min="1"
-                  max="50000"
-                  step="1"
+                  min="0"
+                  step="any"
                   value={weight}
                   onChange={(e) => setWeight(e.target.value)}
                   placeholder="Ex.: 450"
@@ -158,57 +176,56 @@ export function HeroQuoteSection() {
               </div>
             </div>
 
+            <div>
+              <label htmlFor="quote-email" className="block text-xs font-semibold text-foreground">
+                E-mail para retorno
+              </label>
+              <input
+                id="quote-email"
+                type="email"
+                maxLength={254}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground focus:ring-2 focus:ring-primary/20 focus:outline-none"
+              />
+            </div>
+            <div hidden aria-hidden="true">
+              <input
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
             {error && (
               <p role="alert" className="text-xs font-medium text-destructive">
                 {error}
               </p>
             )}
 
-            <button
+            <Button
+              disabled={sending}
               type="submit"
               className="w-full rounded-lg bg-cta px-5 py-3 text-sm font-bold text-cta-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-cta-hover"
             >
-              Calcular cotação simulada
-            </button>
+              {sending ? "Enviando…" : "Solicitar cotação"}
+            </Button>
 
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Mail className="h-3.5 w-3.5 shrink-0" />
-              Atendimento comercial: {CORPORATE_EMAIL}
+              <span className="min-w-0 break-words">Atendimento comercial: {CORPORATE_EMAIL}</span>
             </p>
           </form>
 
-          {estimate && (
-            <div
-              aria-live="polite"
-              className="mt-5 rounded-xl border border-status-active/30 bg-status-active-surface p-4 text-status-active-foreground"
+          {sent && (
+            <p
+              role="status"
+              className="mt-5 flex items-start gap-2 rounded-lg bg-status-active-surface p-4 text-sm text-status-active-foreground"
             >
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-status-active" />
-                <div className="min-w-0 flex-1 space-y-1 text-sm">
-                  <p className="font-bold">Resumo simulado da cotação</p>
-                  <p>
-                    {estimate.origin} → {estimate.destination} ({estimate.cargoType},{" "}
-                    {estimate.weightKg} kg)
-                  </p>
-                  <p className="font-semibold">
-                    Estimativa: {estimate.estimatedPrice} • Prazo: {estimate.estimatedDays} •
-                    Veículo sugerido: {estimate.recommendedVehicle}
-                  </p>
-                  <p className="pt-1 text-xs opacity-90">
-                    Para formalizar esta proposta, envie para{" "}
-                    <a
-                      href={`mailto:${CORPORATE_EMAIL}?subject=${encodeURIComponent(
-                        `Cotação Ok Log: ${estimate.origin} para ${estimate.destination}`,
-                      )}`}
-                      className="font-semibold underline"
-                    >
-                      {CORPORATE_EMAIL}
-                    </a>
-                    .
-                  </p>
-                </div>
-              </div>
-            </div>
+              <CheckCircle2 className="h-5 w-5 shrink-0" />
+              Solicitação enviada para {CORPORATE_EMAIL}.
+            </p>
           )}
         </div>
       </div>
